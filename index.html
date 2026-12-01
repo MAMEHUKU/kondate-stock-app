@@ -68,10 +68,18 @@ nav button.active{color:#8c7950;font-weight:800}
   <p class="notice">メールアドレスで登録・ログインして、家族のストックを共有しましょう。</p>
   <div class="field"><label>メールアドレス</label><input id="email" type="email" autocomplete="email" placeholder="メールアドレス"></div>
   <div class="field"><label>パスワード</label><input id="password" type="password" autocomplete="current-password" placeholder="パスワード（6文字以上）"></div>
-  <button class="primary" onclick="signIn()">ログイン</button>
-  <button class="secondary" style="width:100%;margin-top:10px" onclick="signUp()">新しくアカウントを作る</button>
-  <button class="secondary" style="width:100%;margin-top:10px" onclick="resetPassword()">パスワードを忘れた場合</button>
+  
+  <div class="form-grid">
+   <button type="button" class="secondary" onclick="showAuthMode('login')">ログイン</button>
+   <button type="button" class="secondary" onclick="showAuthMode('signup')">新規登録</button>
+  </div>
+  <button type="button" class="secondary" style="width:100%;margin-top:10px" onclick="showAuthMode('reset')">パスワード再設定</button>
+  <button id="authSubmit" class="primary" onclick="submitAuth()">ログイン</button>
+  <div id="authBack" style="display:none;text-align:center;margin-top:12px">
+   <button type="button" class="secondary" onclick="showAuthMode('login')">ログイン画面に戻る</button>
+  </div>
   <div id="message"></div>
+
  </div>
 </section>
 
