@@ -1,37 +1,277 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f3eb"><title>わが家の献立・食材ノート</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#fffaf0">
+<title>おうちストック</title>
 <style>
-:root{--bg:#f7f3eb;--card:#fff;--ink:#3d3935;--muted:#827a70;--accent:#779477;--line:#e8e1d7;--danger:#b65b52}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}header{padding:25px 18px 18px;background:#e9eee4}h1{font-size:22px;margin:0 0 6px}header p{margin:0;color:var(--muted);font-size:13px}.wrap{max-width:760px;margin:auto;padding:14px}.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:13px}.tab{border:1px solid var(--line);background:#fff;border-radius:20px;padding:9px 14px;white-space:nowrap;color:var(--ink)}.tab.active{background:var(--accent);color:white;border-color:var(--accent)}.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #55442208}.panel h2,.card h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:10px}label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--ink);font:inherit;min-width:0}button{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}.secondary{background:#eeeae3;color:var(--ink)}.danger{background:#f7e9e7;color:var(--danger)}.full{width:100%}.muted{color:var(--muted);font-size:13px}.item{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:11px 0}.item:first-child{border-top:0}.item strong{display:block}.item small{color:var(--muted)}.item button{padding:7px 10px;font-size:12px}.hidden{display:none}.pill{display:inline-block;background:#edf1e9;border-radius:20px;padding:3px 8px;font-size:11px;margin-left:5px}.empty{padding:18px;text-align:center;color:var(--muted)}.checkrow{display:flex;gap:8px;align-items:center}.checkrow input{width:auto}.actions{display:flex;gap:8px;flex-wrap:wrap} @media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.wrap{padding:10px}.panel{padding:13px}}
-</style></head>
-<body><header><h1>わが家の献立・食材ノート</h1><p>食材の在庫を記録して、毎日の献立と買い物をお手伝い</p></header>
-<main class="wrap"><nav class="tabs"><button class="tab active" data-tab="stock">食材在庫</button><button class="tab" data-tab="shopping">買い物リスト</button><button class="tab" data-tab="menu">献立メモ</button><button class="tab" data-tab="backup">保存・設定</button></nav>
-<section id="stock" class="page"><div class="panel"><h2>食材を追加</h2><form id="stockForm"><div class="grid"><div class="field"><label for="food">食材名 *</label><input id="food" required placeholder="例：にんじん"></div><div class="field"><label for="qty">数量</label><input id="qty" placeholder="例：2本"></div><div class="field"><label for="place">保存場所</label><select id="place"><option>冷蔵</option><option>冷凍</option><option>常温</option></select></div><div class="field"><label for="expiry">期限（任意）</label><input id="expiry" type="date"></div></div><button class="full" type="submit">＋ 食材を登録</button></form></div><div class="panel"><h2>登録した食材</h2><div id="stockList" class="empty">まだ食材が登録されていません。</div></div></section>
-<section id="shopping" class="page hidden"><div class="panel"><h2>買い物リストに追加</h2><form id="shopForm"><div class="field"><label for="shopName">買うもの</label><input id="shopName" required placeholder="例：牛乳"></div><button class="full" type="submit">＋ リストに追加</button></form></div><div class="panel"><h2>買い物リスト</h2><div id="shopList" class="empty">買い物リストは空です。</div></div></section>
-<section id="menu" class="page hidden"><div class="panel"><h2>献立メモ</h2><p class="muted">日付ごとに献立をメモできます。</p><div class="field"><label for="menuDate">日付</label><input id="menuDate" type="date"></div><div class="field"><label for="menuText">献立・メモ</label><textarea id="menuText" rows="4" placeholder="朝・昼・夜の献立など"></textarea></div><button id="saveMenu" class="full" type="button">献立を保存</button></div><div class="panel"><h2>保存した献立</h2><div id="menuList" class="empty">まだ献立がありません。</div></div></section>
-<section id="backup" class="page hidden"><div class="panel"><h2>データのバックアップ</h2><p class="muted">この端末のブラウザにデータを保存します。機種変更やブラウザのデータ消去に備えて、定期的にバックアップしてください。</p><div class="actions"><button id="exportBtn" type="button">データを書き出す</button><label class="secondary" style="display:inline-flex;align-items:center;padding:10px 13px;border-radius:10px;cursor:pointer;color:#3d3935">バックアップを読み込む<input id="importFile" type="file" accept="application/json" hidden></label></div></div><div class="panel"><h2>このアプリについて</h2><p class="muted">現在は食材・買い物・献立の記録機能を利用できます。写真からの食材自動認識、スーパー特売の自動取得、AIによる献立提案・端末間同期はまだ搭載していません。</p></div></section>
-</main><script>
-(()=>{'use strict';
-const $=id=>document.getElementById(id);const KEY='kondate-stock-v2';
-let data={stock:[],shopping:[],menus:{}};
-try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')data={...data,...saved};}catch(e){}
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){alert('保存できませんでした。端末の空き容量をご確認ください。');}};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function renderStock(){const el=$('stockList');if(!data.stock.length){el.className='empty';el.textContent='まだ食材が登録されていません。';return;}el.className='';el.innerHTML=data.stock.map(x=>`<div class="item"><div><strong>${esc(x.name)} ${x.qty?`<span class="pill">${esc(x.qty)}</span>`:''}</strong><small>${esc(x.place)}${x.expiry?' ・期限 '+esc(x.expiry):''}</small></div><button class="danger" data-delete-stock="${esc(x.id)}">削除</button></div>`).join('');}
-function renderShopping(){const el=$('shopList');if(!data.shopping.length){el.className='empty';el.textContent='買い物リストは空です。';return;}el.className='';el.innerHTML=data.shopping.map(x=>`<div class="item"><label class="checkrow"><input type="checkbox" data-check-shop="${esc(x.id)}" ${x.done?'checked':''}><span>${esc(x.name)}</span></label><button class="danger" data-delete-shop="${esc(x.id)}">削除</button></div>`).join('');}
-function renderMenus(){const el=$('menuList');const entries=Object.entries(data.menus||{}).sort((a,b)=>b[0].localeCompare(a[0]));if(!entries.length){el.className='empty';el.textContent='まだ献立がありません。';return;}el.className='';el.innerHTML=entries.map(([date,txt])=>`<div class="item"><div><strong>${esc(date)}</strong><div>${esc(txt).replace(/\n/g,'<br>')}</div></div><button class="danger" data-delete-menu="${esc(date)}">削除</button></div>`).join('');}
-$('stockForm').addEventListener('submit',e=>{e.preventDefault();const name=$('food').value.trim();if(!name){alert('食材名を入力してください。');return;}data.stock.push({id:String(Date.now())+Math.random().toString(16).slice(2),name,qty:$('qty').value.trim(),place:$('place').value,expiry:$('expiry').value});persist();renderStock();e.target.reset();$('food').focus();});
-$('stockList').addEventListener('click',e=>{const b=e.target.closest('[data-delete-stock]');if(!b)return;data.stock=data.stock.filter(x=>x.id!==b.dataset.deleteStock);persist();renderStock();});
-$('shopForm').addEventListener('submit',e=>{e.preventDefault();const name=$('shopName').value.trim();if(!name)return;data.shopping.push({id:String(Date.now())+Math.random().toString(16).slice(2),name,done:false});persist();renderShopping();e.target.reset();});
-$('shopList').addEventListener('click',e=>{const d=e.target.closest('[data-delete-shop]');if(d){data.shopping=data.shopping.filter(x=>x.id!==d.dataset.deleteShop);persist();renderShopping();}});
-$('shopList').addEventListener('change',e=>{const c=e.target.closest('[data-check-shop]');if(!c)return;const x=data.shopping.find(v=>v.id===c.dataset.checkShop);if(x){x.done=c.checked;persist();}});
-$('menuDate').value=new Date().toLocaleDateString('sv-SE');$('saveMenu').addEventListener('click',()=>{const date=$('menuDate').value,txt=$('menuText').value.trim();if(!date||!txt){alert('日付と献立を入力してください。');return;}data.menus[date]=txt;persist();renderMenus();alert('献立を保存しました。');});
-$('menuList').addEventListener('click',e=>{const b=e.target.closest('[data-delete-menu]');if(!b)return;delete data.menus[b.dataset.deleteMenu];persist();renderMenus();});
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(t=>t.classList.toggle('active',t===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab));}));
-$('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='kondate-stock-backup.json';a.click();URL.revokeObjectURL(url);});
-$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj||!Array.isArray(obj.stock)||!Array.isArray(obj.shopping)||typeof obj.menus!=='object')throw Error();data={stock:obj.stock,shopping:obj.shopping,menus:obj.menus};persist();renderAll();alert('バックアップを読み込みました。');}catch(err){alert('ファイルを読み込めませんでした。正しいバックアップファイルを選んでください。');}e.target.value='';});
-function renderAll(){renderStock();renderShopping();renderMenus();}renderAll();
-})();
-</script></body></html>
+:root{--cream:#fffaf0;--yellow:#f8e8a5;--pink:#f8dce0;--mint:#dcefe3;--blue:#dcecf5;--ink:#625b50;--muted:#999184;--white:#fffefa;--line:#eee7d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;padding-bottom:90px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+header{padding:22px 20px 14px;max-width:760px;margin:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px}
+.brand-icon{width:42px;height:42px;border-radius:15px;background:var(--yellow);display:grid;place-items:center;font-size:24px}
+.sub{font-size:12px;color:var(--muted);margin:4px 0 0 52px}
+main{max-width:760px;margin:auto;padding:0 16px}
+.hero{background:linear-gradient(135deg,#fff0c7,#ffe8e5);border-radius:25px;padding:22px 20px;margin:8px 0 16px;position:relative;overflow:hidden}
+.hero h1{font-size:20px;margin:0 0 7px}
+.hero p{font-size:13px;line-height:1.7;margin:0;color:#81776a}
+.hero .flower{position:absolute;right:18px;top:18px;font-size:36px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:20px}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:17px;text-align:center;padding:13px 5px}
+.stat strong{display:block;font-size:23px}
+.stat span{font-size:11px;color:var(--muted)}
+.section-title{font-size:16px;font-weight:800;margin:20px 2px 12px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.quick button{padding:15px 5px;border-radius:17px;background:var(--white);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:12px}
+.quick b{display:block;font-size:26px;margin-bottom:5px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:19px;padding:15px;margin-bottom:12px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:10px}
+.small-btn{background:var(--mint);border-radius:20px;padding:7px 12px;font-size:11px;color:var(--ink)}
+.item{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid #f2eee6}
+.item:last-child{border-bottom:0}
+.item-icon{width:38px;height:38px;border-radius:13px;background:var(--yellow);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.item-main{flex:1;min-width:0}
+.item-name{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.item-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.item-actions{display:flex;gap:5px}
+.mini{background:#f4f0e8;color:var(--ink);border-radius:10px;padding:7px 9px;font-size:11px}
+.danger{background:#fbe9e9}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:22px 8px;line-height:1.8}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffefaed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:150px;background:transparent;color:var(--muted);font-size:10px;padding:5px 0}
+nav button span{display:block;font-size:21px;margin-bottom:3px}
+nav button.active{color:#8c7950;font-weight:800}
+.page{display:none}.page.active{display:block}
+.field{margin:12px 0}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffefa;color:var(--ink);outline:none}
+textarea{min-height:100px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.primary{background:#e9d58d;color:#625638;border-radius:13px;padding:13px 16px;font-weight:800;width:100%;margin-top:8px}
+.secondary{background:var(--mint);color:var(--ink);border-radius:12px;padding:11px 14px;font-weight:700}
+.pink{background:var(--pink)}
+.tag{font-size:10px;padding:4px 8px;border-radius:20px;background:var(--mint);white-space:nowrap}
+.search{margin-bottom:12px}
+.check{width:20px;height:20px;accent-color:#a7c9ae}
+.done .item-name{text-decoration:line-through;color:#aaa}
+.location-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.location{padding:14px;border-radius:15px;background:#f8f4e9;font-size:13px;font-weight:700}
+.location span{display:block;font-size:22px;margin-bottom:5px}
+.notice{font-size:12px;color:var(--muted);line-height:1.7}
+.hidden{display:none!important}
+@media(min-width:600px){main{padding:0 22px}.hero{padding:28px}.quick button{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="brand-icon">🏡</div><div>おうちストック</div></div>
+  <div class="sub">わが家の在庫とお買いものノート</div>
+</header>
+
+<main>
+<section id="home" class="page active">
+  <div class="hero">
+    <div class="flower">🌷</div>
+    <h1>今日も、わが家のストック管理</h1>
+    <p>食材も日用品も、家族みんなで見やすく管理。</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong id="totalCount">0</strong><span>登録アイテム</span></div>
+    <div class="stat"><strong id="lowCount">0</strong><span>補充チェック</span></div>
+    <div class="stat"><strong id="shopCount">0</strong><span>買い物リスト</span></div>
+  </div>
+  <div class="section-title">かんたん登録</div>
+  <div class="quick">
+    <button onclick="openPage('inventory');document.getElementById('itemName').focus()"><b>🥕</b>在庫を追加</button>
+    <button onclick="openPage('shopping');document.getElementById('shopName').focus()"><b>🧺</b>買い物を追加</button>
+    <button onclick="openPage('receipt')"><b>🧾</b>レシート</button>
+  </div>
+  <div class="section-title">保管場所 <button class="small-btn" onclick="openPage('other')">場所を管理 ›</button></div>
+  <div class="location-grid" id="homeLocations"></div>
+  <div class="section-title">お知らせ</div>
+  <div class="panel" id="alerts"><div class="empty">在庫を登録すると、期限や補充の確認ができます。</div></div>
+  <div class="section-title">最近の在庫</div>
+  <div class="panel" id="recentItems"></div>
+</section>
+
+<section id="inventory" class="page">
+  <div class="section-title">🥫 在庫管理</div>
+  <div class="panel">
+    <div class="field"><label>商品名</label><input id="itemName" placeholder="例：牛乳、オムツ、お米"></div>
+    <div class="form-grid">
+      <div class="field"><label>数量</label><input id="itemQty" type="number" min="0" step="0.1" value="1"></div>
+      <div class="field"><label>単位</label><select id="itemUnit"><option>個</option><option>本</option><option>袋</option><option>箱</option><option>パック</option><option>枚</option><option>kg</option><option>g</option><option>ml</option><option>L</option><option>セット</option></select></div>
+      <div class="field"><label>保管場所</label><select id="itemPlace"><option>冷蔵庫</option><option>冷凍庫</option><option>食品棚</option><option>日用品</option><option>その他</option></select></div>
+      <div class="field"><label>補充する数量</label><input id="itemMin" type="number" min="0" placeholder="例：1"></div>
+    </div>
+    <div class="field"><label>賞味・使用期限（任意）</label><input id="itemExpiry" type="date"></div>
+    <button class="primary" onclick="addInventory()">＋ 在庫に登録する</button>
+  </div>
+  <input class="search" id="inventorySearch" placeholder="🔍 在庫を検索" oninput="renderInventory()">
+  <div class="panel" id="inventoryList"></div>
+</section>
+
+<section id="shopping" class="page">
+  <div class="section-title">🧺 買い物リスト</div>
+  <div class="panel">
+    <div class="field"><label>買うもの</label><input id="shopName" placeholder="例：卵、洗剤、オムツ"></div>
+    <div class="form-grid">
+      <div class="field"><label>数量</label><input id="shopQty" type="number" min="0.1" step="0.1" value="1"></div>
+      <div class="field"><label>単位</label><select id="shopUnit"><option>個</option><option>本</option><option>袋</option><option>箱</option><option>パック</option><option>枚</option><option>セット</option></select></div>
+    </div>
+    <button class="primary" onclick="addShopping()">＋ 買い物リストに追加</button>
+  </div>
+  <div class="section-title">買うもの</div>
+  <div class="panel" id="shoppingList"></div>
+  <button class="secondary" style="width:100%;margin-bottom:15px" onclick="archiveShopping()">チェック済みを整理する</button>
+</section>
+
+<section id="meal" class="page">
+  <div class="section-title">🍳 献立メモ</div>
+  <div class="panel">
+    <div class="field"><label>日付</label><input type="date" id="mealDate"></div>
+    <div class="field"><label>朝ごはん</label><textarea id="mealBreakfast" placeholder="朝の献立"></textarea></div>
+    <div class="field"><label>昼ごはん</label><textarea id="mealLunch" placeholder="昼の献立"></textarea></div>
+    <div class="field"><label>夜ごはん</label><textarea id="mealDinner" placeholder="夜の献立"></textarea></div>
+    <button class="primary" onclick="saveMeal()">献立を保存する</button>
+  </div>
+  <div class="section-title">保存した献立</div>
+  <div class="panel" id="mealList"></div>
+</section>
+
+<section id="receipt" class="page">
+  <div class="section-title">🧾 レシート</div>
+  <div class="panel">
+    <p class="notice">レシートの写真を選んで、この端末で確認できます。現段階では文字の自動読み取りや在庫への自動登録には対応していません。</p>
+    <div class="field"><label>レシート画像を選択</label><input type="file" id="receiptFile" accept="image/*" capture="environment"></div>
+    <div id="receiptPreview" class="notice"></div>
+  </div>
+</section>
+
+<section id="other" class="page">
+  <div class="section-title">⚙️ その他・設定</div>
+  <div class="panel">
+    <div class="panel-head">保管場所</div>
+    <p class="notice">在庫を分けて管理する場所です。</p>
+    <div class="field"><label>場所の名前</label><input id="newPlace" placeholder="例：子ども用品、洗面所"></div>
+    <button class="secondary" onclick="addPlace()">場所を追加</button>
+    <div id="placeSettings" style="margin-top:12px"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head">データのバックアップ</div>
+    <p class="notice">登録データをファイルに保存したり、復元したりできます。</p>
+    <button class="secondary" onclick="backup()">バックアップを書き出す</button>
+    <div class="field"><label>バックアップから復元</label><input type="file" id="restoreFile" accept=".json,application/json"></div>
+    <button class="secondary pink" onclick="restore()">データを復元する</button>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="active" data-page="home" onclick="openPage('home')"><span>🏠</span>ホーム</button>
+  <button data-page="inventory" onclick="openPage('inventory')"><span>🥫</span>在庫</button>
+  <button data-page="shopping" onclick="openPage('shopping')"><span>🧺</span>買い物</button>
+  <button data-page="meal" onclick="openPage('meal')"><span>🍳</span>献立</button>
+  <button data-page="other" onclick="openPage('other')"><span>⚙️</span>その他</button>
+</nav>
+
+<script>
+const KEY='ouchi-stock-v4';
+const oldKeys=['ouchi-stock-v3','kondate-stock-v2'];
+const defaults=['冷蔵庫','冷凍庫','食品棚','日用品'];
+let data={items:[],shopping:[],meals:[],places:defaults};
+function load(){
+ try{
+  let saved=localStorage.getItem(KEY);
+  if(!saved){for(const k of oldKeys){saved=localStorage.getItem(k);if(saved)break;}}
+  if(saved){const d=JSON.parse(saved);data={...data,...d};}
+ }catch(e){console.warn(e)}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openPage(name){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+ window.scrollTo(0,0);renderAll();
+}
+function addInventory(){
+ const name=document.getElementById('itemName').value.trim();
+ if(!name){alert('商品名を入力してください');return}
+ data.items.unshift({id:id(),name,qty:Number(document.getElementById('itemQty').value)||1,unit:document.getElementById('itemUnit').value,place:document.getElementById('itemPlace').value,min:Number(document.getElementById('itemMin').value)||0,expiry:document.getElementById('itemExpiry').value,created:Date.now()});
+ ['itemName','itemMin','itemExpiry'].forEach(x=>document.getElementById(x).value='');
+ document.getElementById('itemQty').value=1;save();alert('在庫に登録しました');
+}
+function editItem(i){
+ const item=data.items.find(x=>x.id===i);if(!item)return;
+ const q=prompt('現在の数量を入力してください',item.qty);if(q===null)return;
+ const n=Number(q);if(!Number.isFinite(n)||n<0){alert('数量を確認してください');return}
+ item.qty=n;save();
+}
+function deleteItem(i){if(!confirm('この在庫を削除しますか？'))return;data.items=data.items.filter(x=>x.id!==i);save()}
+function addShopping(){
+ const name=document.getElementById('shopName').value.trim();if(!name){alert('買うものを入力してください');return}
+ data.shopping.unshift({id:id(),name,qty:Number(document.getElementById('shopQty').value)||1,unit:document.getElementById('shopUnit').value,done:false});
+ document.getElementById('shopName').value='';document.getElementById('shopQty').value=1;save();
+}
+function toggleShop(i){const x=data.shopping.find(x=>x.id===i);if(x){x.done=!x.done;save()}}
+function deleteShop(i){data.shopping=data.shopping.filter(x=>x.id!==i);save()}
+function archiveShopping(){const n=data.shopping.filter(x=>x.done).length;if(!n){alert('チェック済みの品物はありません');return}if(confirm(n+'件を買い物リストから整理しますか？')){data.shopping=data.shopping.filter(x=>!x.done);save()}}
+function saveMeal(){
+ const date=document.getElementById('mealDate').value;if(!date){alert('日付を選んでください');return}
+ const meal={id:id(),date,breakfast:document.getElementById('mealBreakfast').value,lunch:document.getElementById('mealLunch').value,dinner:document.getElementById('mealDinner').value};
+ const idx=data.meals.findIndex(x=>x.date===date);if(idx>=0){meal.id=data.meals[idx].id;data.meals[idx]=meal}else data.meals.unshift(meal);
+ save();alert('献立を保存しました');
+}
+function deleteMeal(i){data.meals=data.meals.filter(x=>x.id!==i);save()}
+function addPlace(){
+ const v=document.getElementById('newPlace').value.trim();if(!v)return;
+ if(data.places.includes(v)){alert('同じ名前の場所があります');return}
+ data.places.push(v);document.getElementById('newPlace').value='';save();
+}
+function deletePlace(p){if(defaults.includes(p)){alert('基本の保管場所は削除できません');return}if(data.items.some(x=>x.place===p)){alert('この場所に在庫があります。先に在庫の保管場所を変更してください');return}data.places=data.places.filter(x=>x!==p);save()}
+function backup(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ouchi-stock-backup.json';a.click();URL.revokeObjectURL(a.href);
+}
+function restore(){
+ const f=document.getElementById('restoreFile').files[0];if(!f){alert('バックアップファイルを選択してください');return}
+ const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.items)||!Array.isArray(d.shopping))throw Error();if(confirm('現在のデータをバックアップの内容に置き換えますか？')){data={...data,...d};save();alert('復元しました')}}catch(e){alert('読み込めないファイルです')}};r.readAsText(f);
+}
+function renderInventory(){
+ const q=(document.getElementById('inventorySearch')?.value||'').toLowerCase();
+ const list=data.items.filter(x=>x.name.toLowerCase().includes(q));
+ document.getElementById('inventoryList').innerHTML=list.length?list.map(x=>`<div class="item"><div class="item-icon">🥕</div><div class="item-main"><div class="item-name">${esc(x.name)}</div><div class="item-meta">${esc(x.place)} ・ ${x.qty} ${esc(x.unit)}${x.expiry?' ・ 期限 '+esc(x.expiry):''}</div></div><div class="item-actions"><button class="mini" onclick="editItem('${x.id}')">数量</button><button class="mini danger" onclick="deleteItem('${x.id}')">削除</button></div></div>`).join(''):'<div class="empty">まだ在庫がありません。上から登録できます 🌷</div>';
+}
+function renderShopping(){
+ const list=document.getElementById('shoppingList');
+ list.innerHTML=data.shopping.length?data.shopping.map(x=>`<div class="item ${x.done?'done':''}"><input class="check" type="checkbox" ${x.done?'checked':''} onchange="toggleShop('${x.id}')"><div class="item-main"><div class="item-name">${esc(x.name)}</div><div class="item-meta">${x.qty} ${esc(x.unit)}</div></div><button class="mini danger" onclick="deleteShop('${x.id}')">削除</button></div>`).join(''):'<div class="empty">買い物リストは空です 🧺</div>';
+}
+function renderMeals(){
+ document.getElementById('mealList').innerHTML=data.meals.length?data.meals.map(x=>`<div class="item"><div class="item-icon">🍳</div><div class="item-main"><div class="item-name">${esc(x.date)}</div><div class="item-meta">朝：${esc(x.breakfast||'未入力')}<br>昼：${esc(x.lunch||'未入力')}<br>夜：${esc(x.dinner||'未入力')}</div></div><button class="mini danger" onclick="deleteMeal('${x.id}')">削除</button></div>`).join(''):'<div class="empty">献立を保存すると、ここに表示されます。</div>';
+}
+function renderPlaces(){
+ document.getElementById('homeLocations').innerHTML=data.places.map((p,i)=>`<div class="location"><span>${['🧊','❄️','🥫','🧴','📦'][i%5]}</span>${esc(p)}<small style="display:block;color:#999;font-weight:400;margin-top:4px">${data.items.filter(x=>x.place===p).length} アイテム</small></div>`).join('');
+ document.getElementById('placeSettings').innerHTML=data.places.map(p=>`<div class="item"><div class="item-main">${esc(p)}</div>${defaults.includes(p)?'<span class="tag">基本</span>':`<button class="mini danger" onclick="deletePlace('${esc(p)}')">削除</button>`}</div>`).join('');
+ const sel=document.getElementById('itemPlace');const current=sel.value;sel.innerHTML=data.places.map(p=>`<option>${esc(p)}</option>`).join('');if(data.places.includes(current))sel.value=current;
+}
+function renderHome(){
+ document.getElementById('totalCount').textContent=data.items.length;
+ document.getElementById('lowCount').textContent=data.items.filter(x=>x.min>0&&x.qty<=x.min).length;
+ document.getElementById('shopCount').textContent=data.shopping.filter(x=>!x.done).length;
+ const alerts=[];
+ data.items.forEach(x=>{if(x.min>0&&x.qty<=x.min)alerts.push('🛒 '+x.name+'：補充の目安です');if(x.expiry){const days=Math.ceil((new Date(x.expiry+'T00:00:00')-new Date(new Date().toDateString()))/86400000);if(days<0)alerts.push('⚠️ '+x.name+'：期限を過ぎています');else if(days<=7)alerts.push('⏰ '+x.name+'：期限まで'+days+'日です')}});
+ document.getElementById('alerts').innerHTML=alerts.length?alerts.map(a=>`<div class="item-meta" style="padding:7px 2px">${esc(a)}</div>`).join(''):'<div class="empty">在庫を登録すると、期限や補充の確認ができます。</div>';
+ document.getElementById('recentItems').innerHTML=data.items.length?data.items.slice(0,5).map(x=>`<div class="item"><div class="item-icon">🥕</div><div class="item-main"><div class="item-name">${esc(x.name)}</div><div class="item-meta">${esc(x.place)} ・ ${x.qty}${esc(x.unit)}</div></div></div>`).join(''):'<div class="empty">最初の在庫を登録してみましょう 🌼</div>';
+}
+function renderAll(){renderHome();renderInventory();renderShopping();renderMeals();renderPlaces()}
+document.getElementById('receiptFile').addEventListener('change',e=>{const f=e.target.files[0];document.getElementById('receiptPreview').textContent=f?'選択中：'+f.name+'（自動読み取り機能は準備中です）':''});
+document.getElementById('mealDate').value=new Date().toISOString().slice(0,10);
+load();renderAll();
+</script>
+</body>
+</html>
