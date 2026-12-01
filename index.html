@@ -53,6 +53,9 @@ nav button.active{color:#8c7950;font-weight:800}
 #app{display:none}
 .topline{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .group-select{max-width:190px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 8px}
+.auth-tabs button{padding:12px}
+.auth-tabs button.selected{background:var(--yellow);color:#625638}
 @media(min-width:600px){main{padding:0 22px}}
 </style>
 </head>
@@ -64,22 +67,31 @@ nav button.active{color:#8c7950;font-weight:800}
 
 <section id="authScreen">
  <div class="auth-card">
-  <h1>🌷 おかえりなさい</h1>
-  <p class="notice">メールアドレスで登録・ログインして、家族のストックを共有しましょう。</p>
-  <div class="field"><label>メールアドレス</label><input id="email" type="email" autocomplete="email" placeholder="メールアドレス"></div>
-  <div class="field"><label>パスワード</label><input id="password" type="password" autocomplete="current-password" placeholder="パスワード（6文字以上）"></div>
-  
-  <div class="form-grid">
-   <button type="button" class="secondary" onclick="showAuthMode('login')">ログイン</button>
-   <button type="button" class="secondary" onclick="showAuthMode('signup')">新規登録</button>
-  </div>
-  <button type="button" class="secondary" style="width:100%;margin-top:10px" onclick="showAuthMode('reset')">パスワード再設定</button>
-  <button id="authSubmit" class="primary" onclick="submitAuth()">ログイン</button>
-  <div id="authBack" style="display:none;text-align:center;margin-top:12px">
-   <button type="button" class="secondary" onclick="showAuthMode('login')">ログイン画面に戻る</button>
-  </div>
-  <div id="message"></div>
+  <h1 id="authTitle">🌷 おかえりなさい</h1>
+  <p class="notice" id="authDescription">メールアドレスでログインして、家族のストックを共有しましょう。</p>
 
+  <div class="auth-tabs" id="authTabs">
+   <button type="button" id="loginTab" class="secondary selected" onclick="showAuthMode('login')">ログイン</button>
+   <button type="button" id="signupTab" class="secondary" onclick="showAuthMode('signup')">新規登録</button>
+  </div>
+
+  <div class="field">
+   <label>メールアドレス</label>
+   <input id="email" type="email" autocomplete="email" placeholder="メールアドレス">
+  </div>
+
+  <div class="field" id="passwordField">
+   <label>パスワード</label>
+   <input id="password" type="password" autocomplete="current-password" placeholder="パスワード（6文字以上）">
+  </div>
+
+  <button type="button" class="primary" id="authSubmit" onclick="submitAuth()">ログイン</button>
+
+  <button type="button" class="secondary" id="resetButton" style="width:100%;margin-top:12px" onclick="showAuthMode('reset')">パスワードを忘れた場合</button>
+
+  <button type="button" class="secondary" id="authBack" style="display:none;width:100%;margin-top:12px" onclick="showAuthMode('login')">ログイン画面に戻る</button>
+
+  <div id="message"></div>
  </div>
 </section>
 
@@ -178,10 +190,63 @@ const SUPABASE_KEY='sb_publishable_StrRK6J5-z3ldXHIT6wjQw_hoVdtfvI';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let user=null,householdId=null,households=[],locations=[],items=[],batches=[],shoppingListId=null,shoppingItems=[];
+let authMode='login';
 
 function msg(t){document.getElementById('message').textContent=t}
 function val(id){return document.getElementById(id).value.trim()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function showAuthMode(mode){
+ authMode=mode;
+ const title=document.getElementById('authTitle');
+ const description=document.getElementById('authDescription');
+ const passwordField=document.getElementById('passwordField');
+ const password=document.getElementById('password');
+ const submit=document.getElementById('authSubmit');
+ const reset=document.getElementById('resetButton');
+ const back=document.getElementById('authBack');
+ const tabs=document.getElementById('authTabs');
+
+ msg('');
+
+ if(mode==='login'){
+  title.textContent='🌷 おかえりなさい';
+  description.textContent='メールアドレスでログインして、家族のストックを共有しましょう。';
+  passwordField.style.display='block';
+  password.autocomplete='current-password';
+  submit.textContent='ログイン';
+  reset.style.display='block';
+  back.style.display='none';
+  tabs.style.display='grid';
+  document.getElementById('loginTab').classList.add('selected');
+  document.getElementById('signupTab').classList.remove('selected');
+ }else if(mode==='signup'){
+  title.textContent='🌼 新しいアカウントを作成';
+  description.textContent='メールアドレスと6文字以上のパスワードを入力してください。';
+  passwordField.style.display='block';
+  password.autocomplete='new-password';
+  submit.textContent='アカウントを登録する';
+  reset.style.display='none';
+  back.style.display='block';
+  tabs.style.display='grid';
+  document.getElementById('loginTab').classList.remove('selected');
+  document.getElementById('signupTab').classList.add('selected');
+ }else{
+  title.textContent='🔑 パスワード再設定';
+  description.textContent='登録したメールアドレスを入力してください。再設定用のメールを送信します。';
+  passwordField.style.display='none';
+  submit.textContent='再設定メールを送信';
+  reset.style.display='none';
+  back.style.display='block';
+  tabs.style.display='none';
+ }
+}
+
+function submitAuth(){
+ if(authMode==='login')return signIn();
+ if(authMode==='signup')return signUp();
+ if(authMode==='reset')return resetPassword();
+}
 
 async function signUp(){
  const email=val('email'),password=val('password');
@@ -201,7 +266,9 @@ async function signIn(){
  await startApp(data.user);
 }
 async function resetPassword(){
- const email=val('email');if(!email){msg('先にメールアドレスを入力してください');return}
+ const email=val('email');
+ if(!email){msg('先にメールアドレスを入力してください');return}
+ msg('再設定メールを送信しています…');
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
  msg(error?error.message:'パスワード再設定メールを送信しました。メールを確認してください。');
 }
@@ -395,13 +462,14 @@ function renderOther(){
  const s=document.getElementById('itemPlace');const old=s.value;s.innerHTML=locations.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');if(locations.some(p=>p.id===old))s.value=old;
 }
 function renderAll(){renderHome();renderInventory();renderShopping();renderOther()}
+
 db.auth.getSession().then(async({data,error})=>{
  if(error){msg(error.message);return}
  if(data.session)await startApp(data.session.user);
 });
 db.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_IN'&&session&&!user)startApp(session.user);
- if(event==='SIGNED_OUT'){user=null;document.getElementById('app').style.display='none';document.getElementById('authScreen').style.display='block'}
+ if(event==='SIGNED_OUT'){user=null;document.getElementById('app').style.display='none';document.getElementById('authScreen').style.display='block';showAuthMode('login')}
 });
 </script>
 </body>
